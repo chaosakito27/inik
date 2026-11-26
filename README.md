@@ -24,5 +24,5 @@ up.sh usage:
 	./up.sh path-to-sketch-folder port-of-arduino
 
 Portfinding:
-    arduino-cli board list
+	arduino-cli board list
 
