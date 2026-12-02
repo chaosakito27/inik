@@ -59,28 +59,31 @@ const unsigned long MESS_ABSTAND = 2000;   // alle 2 Sekunden messen
 
 // ---------- Eingabe ----------
 void messen() {
-  temperatur = bmp.readTemperature();
 
-  // AUFGABE (Stelle 1 von 3): Luftfeuchte und Luftdruck messen
-  // Die Luftfeuchte kommt vom AHT20 und wird anders abgeholt als die
-  // Temperatur vom BMP280:
-  //   sensors_event_t f, t;
-  //   aht.getEvent(&f, &t);
-  //   danach steht der Wert in f.relative_humidity
-  // Den Luftdruck liefert bmp.readPressure() in Pascal.
-  // Rechne ihn in Hektopascal um.
+  sensors_event_t f, t;
+  aht.getEvent(&f, &t);
+
+  feuchte = f.relative_humidity; 
+  temperatur = bmp.readTemperature();
+  druck = bmp.readPressure() / 100.0F;
 }
 
 // ---------- Ausgabe 1: Display ----------
 void zeigeAufDisplay() {
   display.clearBuffer();
   display.setFont(u8g2_font_6x10_tf);
+
   display.setCursor(0, 10);
   display.print(temperatur, 1);
   display.print(" C");
 
-  // AUFGABE (Stelle 2 von 3): Luftfeuchte in Zeile 2 (y = 21) und Luftdruck in Zeile 3
-  // (y = 32) anzeigen - nach demselben Muster wie die Temperatur.
+  display.setCursor(0, 21);
+  display.print(feuchte, 1);
+  display.print(" %");
+
+  display.setCursor(0, 32);
+  display.print(druck, 1);
+  display.print(" hPa");
 
   display.setFont(u8g2_font_4x6_tf);   // kleine Schrift, damit die Adresse passt
   display.setCursor(0, 46);
@@ -102,7 +105,8 @@ void sendeSeite() {
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
   seite += "<p>Temperatur: " + String(temperatur, 1) + " &deg;C</p>";
-  // AUFGABE (Stelle 3 von 3): je eine Zeile fuer Luftfeuchte und Luftdruck ergaenzen
+  seite += "<p>Luftfeuchtigkeit: " + String(feuchte, 1) + " &deg;%</p>";
+  seite += "<p>Luftdruck: " + String(druck, 1) + " &deg;hPa</p>";
   seite += "</body></html>";
   server.send(200, "text/html", seite);
 }
@@ -119,7 +123,7 @@ void setup() {
   display.sendBuffer();
 
   if (!aht.begin())     Serial.println("AHT20 meldet sich nicht (0x38)");
-  if (!bmp.begin(0x76)) Serial.println("BMP280 meldet sich nicht (0x76)");
+  if (!bmp.begin(0x77)) Serial.println("BMP280 meldet sich nicht (0x76)");
 
   // ---------- ins WLAN ----------
   WiFi.mode(WIFI_STA);
