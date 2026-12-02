@@ -105,7 +105,7 @@ void sendeSeite() {
   seite += "<title>IniK-Box</title></head><body>";
   seite += "<h1>Meine IniK-Box</h1>";
   seite += "<p>Temperatur: " + String(temperatur, 1) + " &deg;C</p>";
-  seite += "<p>Luftfeuchtigkeit: " + String(feuchte, 1) + " &deg;%</p>";
+  seite += "<p style='color:" + String((feuchte < 30 || feuchte > 60) ? "red" : "black") + "'>Luftfeuchtigkeit: " + String(feuchte, 1) + " %</p>";
   seite += "<p>Luftdruck: " + String(druck, 1) + " &deg;hPa</p>";
   seite += "</body></html>";
   server.send(200, "text/html", seite);
@@ -155,6 +155,7 @@ void setup() {
 
   messen();
   zeigeAufDisplay();
+  pinMode(LED_BUILTIN, OUTPUT);
 }
 
 void loop() {
@@ -165,4 +166,5 @@ void loop() {
     messen();
     zeigeAufDisplay();
   }
+  digitalWrite(LED_BUILTIN, (feuchte < 30 || feuchte > 60) ? (millis() / 500) % 2 : LOW);
 }
