@@ -17,18 +17,11 @@ Dependencies for arduino-cli:
 
 compile.sh usage:
 
-<<<<<<< HEAD
 	./compile.sh path-to-sketch-folder
 
 up.sh usage:
 
 	./up.sh path-to-sketch-folder port-of-arduino
-=======
-./compile.sh path-to-sketch-folder
-
-up.sh usage:
-
-./up.sh path-to-sketch-folder port-of-arduino
 
 Portfinding:
 	arduino-cli board list
